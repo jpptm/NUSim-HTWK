@@ -6,7 +6,7 @@ find_package(OpenCV REQUIRED)
 
 if(NUSIM)
   # Ground truth from the simulator in place of the TensorRT detector
-  add_subdirectory(nusim)
+  add_subdirectory(${CMAKE_SOURCE_DIR}/nusim/detector nusim_detector)
 elseif (${ROBOT_MODEL} STREQUAL "k1")
   add_subdirectory(trt_6.2)
 elseif(${ROBOT_MODEL} STREQUAL "t1")

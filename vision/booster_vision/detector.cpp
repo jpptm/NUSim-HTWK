@@ -4,7 +4,7 @@
 #include <filesystem>
 
 #if defined(NUSIM)
-#include "nusim/impl.h"
+#include <nusim_detector.h>
 #elif defined(TRT_6_0)
 #include "trt_6.0/impl.h"
 #elif defined(TRT_6_2)

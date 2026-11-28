@@ -4,7 +4,7 @@
 #include <mutex>
 #include <optional>
 
-#include "../detector.h"
+#include <detector.h>
 
 namespace nusim {
 struct GroundTruth;

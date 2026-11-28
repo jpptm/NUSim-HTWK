@@ -1,4 +1,4 @@
-#include "impl.h"
+#include "nusim_detector.h"
 
 #include <booster_fastdds/fastdds/dds/domain/DomainParticipant.hpp>
 #include <booster_fastdds/fastdds/dds/domain/DomainParticipantFactory.hpp>

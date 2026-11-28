@@ -5,18 +5,68 @@
 #include <booster/robot/b1/b1_loco_client.hpp>
 #include <booster/robot/channel/channel_publisher.hpp>
 #include <loguru.hpp>
+#include <onnxruntime_cxx_api.h>
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <filesystem>
+#include <stdexcept>
 #include <string>
 
-#include "onnx_policy.h"
 #include "robot_time.h"
 #include "sensor_pub_sub.h"
 
 namespace nusim {
+
+// A one-input, one-output ONNX network run on the CPU: observation in, action out. From NUSim's
+// module/Locomotion/src/OnnxPolicy (MIT, Copyright NUbots).
+class OnnxPolicy {
+public:
+    explicit OnnxPolicy(const std::string& path) {
+        if (!std::filesystem::exists(path)) {
+            throw std::runtime_error("policy model not found: " + path);
+        }
+        Ort::SessionOptions options;
+        // One thread: the firmware's thread runs it
+        options.SetIntraOpNumThreads(1);
+        options.SetInterOpNumThreads(1);
+        options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
+        session = Ort::Session(env, path.c_str(), options);
+        Ort::AllocatorWithDefaultOptions allocator;
+        input_name = session.GetInputNameAllocated(0, allocator).get();
+        output_name = session.GetOutputNameAllocated(0, allocator).get();
+        const auto shape = session.GetInputTypeInfo(0).GetTensorTypeAndShapeInfo().GetShape();
+        if (shape.empty() || shape.back() <= 0) {
+            throw std::runtime_error("policy model has no fixed observation size: " + path);
+        }
+        input_size = static_cast<std::size_t>(shape.back());
+    }
+
+    std::vector<float> infer(const std::vector<float>& obs) {
+        if (obs.size() != input_size) {
+            throw std::runtime_error("policy observation has " + std::to_string(obs.size()) +
+                                     " values, the model takes " + std::to_string(input_size));
+        }
+        const std::array<int64_t, 2> shape{1, static_cast<int64_t>(obs.size())};
+        Ort::Value input = Ort::Value::CreateTensor<float>(memory, const_cast<float*>(obs.data()), obs.size(),
+                                                           shape.data(), shape.size());
+        const char* input_names[] = {input_name.c_str()};
+        const char* output_names[] = {output_name.c_str()};
+        auto outputs = session.Run(Ort::RunOptions{nullptr}, input_names, &input, 1, output_names, 1);
+        const float* data = outputs[0].GetTensorData<float>();
+        const auto count = outputs[0].GetTensorTypeAndShapeInfo().GetElementCount();
+        return {data, data + count};
+    }
+
+private:
+    Ort::Env env{ORT_LOGGING_LEVEL_WARNING, "nusim_firmware"};
+    Ort::Session session{nullptr};
+    Ort::MemoryInfo memory = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeCPU);
+    std::string input_name, output_name;
+    std::size_t input_size = 0;
+};
 
 namespace {
 

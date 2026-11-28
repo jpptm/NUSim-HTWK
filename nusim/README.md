@@ -21,15 +21,15 @@ segment (`NUSIM_CAMERA`) and robot id (`NUSIM_ROBOT_ID`, for the ground truth) a
 The strategy, localisation, agents, tracking, team communication and motion connector are HTWK's, unchanged.
 
 - **Detector**: the simulator's ground truth stands in for the TensorRT YOLOv8 detector, which needs the Orin
-  (`vision/booster_vision/nusim`). It reads NUSim's ground truth topic (`rt/nusim/gt/world_v1`) and projects the ball,
+  (`nusim/detector`). It reads NUSim's ground truth topic (`rt/nusim/gt/world_v1`) and projects the ball,
   the other robots, the penalty marks and the line crossings into the head camera, as boxes a perfect detector would
   draw, within the distances the real one sees them at. Everything after the detector is HTWK's: the line and field
   border detection still run on the camera image. `nusim/ground_truth/convert.sh` makes the ground truth types from
   NUSim's generated code, for the SDK's own FastDDS.
 - **Camera**: NUSim renders the head camera into shared memory, rgb8 with a 16-bit depth image beside it
-  (`camera/nusim`, `NUSIM_CAMERA` names the robot's segment). Nothing is recorded: no image or depth logs.
+  (`nusim/camera`, `NUSIM_CAMERA` names the robot's segment). Nothing is recorded: no image or depth logs.
 - **GameController**: NUSim's speaks the 2026 protocol, version 20 (`game_controller/humanoid_v20`, the
-  GameController's own header). Its packets are read into HTWK's `GCState` as the version 12 ones were; a brief stop
+  GameController's own header, from its commit 21c7c6a). Its packets are read into HTWK's `GCState` as the version 12 ones were; a brief stop
   is `Standby`, and a set play is its ready phase.
 - **Network**: team messages go to the match network's broadcast and are taken from any sender on it, not just the
   team's 192.168 subnet. The SDK joins DDS on every interface, not only `127.0.0.1`.
@@ -52,7 +52,8 @@ The strategy, localisation, agents, tracking, team communication and motion conn
 ## Licences
 
 HTWK's code is theirs, BSD 2-Clause with the RoboCup terms (`LICENSE.md`). What this build adds and brings in:
-`nusim/` and the `NUSIM` changes, and `nusim/firmware/onnx_policy.*` (from NUSim): MIT, Copyright NUbots. The
+`nusim/` and the `NUSIM` changes, including the ONNX wrapper in `nusim/firmware` (from NUSim): MIT, Copyright
+NUbots (`nusim/LICENCE`). The
 firmware's policies: `nusim/firmware/models/README.md` (Booster's walk is Apache-2.0). The GameController header:
 `game_controller/humanoid_v20/` (MIT). The ground truth types in `nusim/ground_truth/` are fastddsgen's output for
 NUSim's message, Apache-2.0 as eProsima's generator's.

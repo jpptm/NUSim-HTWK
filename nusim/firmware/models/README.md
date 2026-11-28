@@ -7,4 +7,4 @@
   `K1LocomotionPolicyCfg`. Copyright Booster Robotics, Apache License 2.0 (`LICENSE.booster_deploy`).
 - `k1_getup.onnx`: NUbots' K1 get-up policy, trained in NUSim's K1 model, from NUbots_K1
   `module/skill/SimK1GetUp/data/getup.onnx` (commit 934e9964e), with its settings (`get_up::`). Copyright NUbots, MIT
-  License (`LICENCE.NUbots`).
+  License (`../../LICENCE`).

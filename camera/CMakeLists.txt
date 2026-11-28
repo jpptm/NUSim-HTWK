@@ -10,7 +10,7 @@ add_library(camera
 target_include_directories(camera INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 
 if (NUSIM)
-  add_subdirectory(nusim)
+  add_subdirectory(${CMAKE_SOURCE_DIR}/nusim/camera nusim_camera)
   target_link_libraries(camera PRIVATE camera_nusim)
 elseif (CAMERA_MODEL STREQUAL "zed2")
   add_subdirectory(zed2)
